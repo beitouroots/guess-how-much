@@ -252,7 +252,9 @@ function open_(){if(done(s)){s.i=N;end(1)}else start()}
 const older=()=>{const L=[],had=new Set([game(NOW)]);for(let k=NOW-1;k>=Math.max(0,NOW-AGO);k--)if(!had.has(game(k))){had.add(game(k));L.push(k)}return L};
 /* ---- sound: same music and effects as the videos; voices are short clips ---- */
 const V={};let bus,mus;
-const wake=()=>{try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.onstatechange=()=>{if(ctx.state==='running'&&!touched&&!primed){primed=true;redo()}};bus=ctx.createGain();bus.connect(ctx.destination);mus=ctx.createGain();mus.gain.value=.5;mus.connect(bus);
+/* iPhones silence web game sound when the ringer is off, unless the page says it plays media. Muted in the game = give the phone's audio back */
+const session=()=>{try{if(navigator.audioSession)navigator.audioSession.type=mute?'ambient':'playback'}catch{}};
+const wake=()=>{try{if(!ctx){session();ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.onstatechange=()=>{if(ctx.state==='running'&&!touched&&!primed){primed=true;redo()}};bus=ctx.createGain();bus.connect(ctx.destination);mus=ctx.createGain();mus.gain.value=.5;mus.connect(bus);
  'ruby1 ruby0 cash1 cash0 dad1 dad0 gran1 gran0 gran2 caren1 caren0 lexi1 lexi0 ask end p_ruby p_cash p_lexi p_caren p_dad p_gran'.split(' ').forEach(n=>ctx.decodeAudioData(Uint8Array.from(atob(VOX[n]),c=>c.charCodeAt(0)).buffer).then(b=>V[n]=b).catch(()=>{}))}if(ctx.state!=='running')ctx.resume()}catch{}};
 let primed=false,touched=false;/* primed = the browser has let us play sound */
 ['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{touched=true;wake()},true));['pointerup','touchend','click'].forEach(e=>addEventListener(e,wake,true));
@@ -271,7 +273,7 @@ const snd={
  end(){[523,659,784,1047].forEach((f,j)=>tone(f,j*.09,.5,'triangle',.18));boom(.4);brass([523,659,784,1047],.42,1);nz(.42,1.1,.1,8000,4000)}};
 const redo=()=>{const b=document.getElementById('spk');if(b)b.outerHTML=spk()};
 const spk=()=>`<button class="spk${primed?'':' ask'}" id="spk" aria-pressed="${primed&&!mute}" aria-label="Sound">${primed?'':'<b>Tap for sound</b>'}<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/>${mute||!primed?'<path d="M16 9.500l5 5M21 9.500l-5 5"/>':'<path d="M15.500 9q2.500 3 0 6M18.500 6.500q4.500 5.500 0 11"/>'}</svg></button>`;
-document.addEventListener('click',e=>{if(e.target.closest?.('#spk')){e.stopPropagation();if(primed)mute=!mute;primed=true;redo();if(!mute)snd.pop()}else if(!primed){primed=true;redo()}},true);
+document.addEventListener('click',e=>{if(e.target.closest?.('#spk')){e.stopPropagation();if(primed)mute=!mute;primed=true;session();redo();if(!mute)snd.pop()}else if(!primed){primed=true;redo()}},true);
 /* ---- drawing: the same characters as the videos ---- */
 const now=()=>performance.now()/1000;
 function fit(t,z,w){g.font=`400 ${z}px ${B}`;const m=g.measureText(t).width;return m>w?z*w/m:z}
