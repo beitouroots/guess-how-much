@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Guess How Much? A free daily price game</title>
-<meta name="description" content="7 products. 4 prices each. How many can you get? A free new game every day.">
+<title>Guess How Much Game: Guess the Price of 7 Products, New Daily</title>
+<meta name="description" content="Play Guess How Much, the free daily price guessing game. 7 real products from today and years past, 4 prices each. How many can you get? No sign-up.">
 <meta property="og:title" content="Guess How Much?"><meta property="og:description" content="7 products. 4 prices each. How many can you get?"><meta property="og:type" content="website"><meta property="og:url" content="https://guesshowmuchgame.com/"><meta property="og:image" content="https://guesshowmuchgame.com/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="Guess How Much">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://guesshowmuchgame.com/#site","url":"https://guesshowmuchgame.com/","name":"Guess How Much","alternateName":["Guess How Much Game","GuessHowMuchGame.com"],"publisher":{"@id":"https://guesshowmuchgame.com/#org"}},{"@type":"Organization","@id":"https://guesshowmuchgame.com/#org","name":"Guess How Much","url":"https://guesshowmuchgame.com/","logo":"https://guesshowmuchgame.com/icon.png","sameAs":["https://www.instagram.com/guesshowmuchgame/"]},{"@type":["VideoGame","WebApplication"],"name":"Guess How Much","url":"https://guesshowmuchgame.com/","image":"https://guesshowmuchgame.com/preview.jpg","description":"A free daily price guessing game: 7 real products, 4 prices each.","genre":"Trivia","applicationCategory":"GameApplication","operatingSystem":"Any web browser","gamePlatform":"Web browser","playMode":"SinglePlayer","inLanguage":"en-US","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 <link rel="canonical" href="https://guesshowmuchgame.com/"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#0f8a3c">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@500;700;900&display=swap">
@@ -260,6 +262,7 @@ const nm=r=>r.n.join(' ').toLowerCase().replace(/(^|\s|-)\w/g,m=>m.toUpperCase()
 const SHOP=false;
 /* live scoreboard on the results screen: HIDDEN (Mel, Dec 30 2026) until we have several players a day. Games are still counted. Turn back on: BOARD=true */
 const BOARD=false;
+const BUILD='63a23daad1'; /* release.py stamps this; v.txt on the site holds the newest stamp */
 const shop=l=>l[1]=='eBay'?'https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(l[2]):'https://www.amazon.com/s?k='+encodeURIComponent(l[2]);
 /* ---- one play per game, saved on this device only (no login, no server); games older than a week are dropped ---- */
 const KEY='ghm-plays';let plays={};
@@ -371,9 +374,16 @@ function panel(t){const d=document.createElement('div'),framed=self!==top,e=enco
  cp.onclick=async()=>{try{await navigator.clipboard.writeText(t);cp.textContent='Copied!'}catch{cp.textContent='Select and copy'}fitAll()}}
 /* live scoreboard: refresh every minute, and whenever the player comes back to the page */
 const fresher=()=>{if(BOARD&&API&&scene=='end'&&K==NOW&&s.sent&&!document.hidden)scores(score(),0)};setInterval(fresher,60000);document.addEventListener('visibilitychange',fresher);
-const boot=d=>{plays={...(d&&d.plays||{}),...read()};use(LINK=='ok'?ASK:NOW);quiet();tell({type:'open'});open_()};
+const boot=d=>{plays={...(d&&d.plays||{}),...read()};use(LINK=='ok'?ASK:NOW);quiet();if(!updated())tell({type:'open'});open_();newer()};
 /* a page left open past midnight picks up the new day once nobody is mid-game */
 const roll=()=>{if((scene=='start'||scene=='end')&&utc(new Date())-utc(T0)>NOW)location.reload()};setInterval(roll,5000);document.addEventListener('visibilitychange',roll);
+/* newer version on the site? load it, but never during a game or with a panel open. One try per version, and the reload is not counted as another visit */
+const tab=(v)=>{try{if(v===undefined)return sessionStorage.getItem('ghm-upd');v===null?sessionStorage.removeItem('ghm-upd'):sessionStorage.setItem('ghm-upd',v);return true}catch{return null}};
+const updated=()=>{if(!BUILD||tab()!=BUILD)return false;tab(null);return true};
+const idle=()=>(scene=='start'||scene=='end')&&!document.hidden&&!document.querySelector('.panel');
+const newer=async()=>{if(!BUILD||!idle())return;try{const r=await fetch('v.txt',{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!/^[0-9a-f]{10}$/.test(v)||v==BUILD||tab()==v)return;
+ const h=await(await fetch(location.pathname+location.search,{cache:'reload'})).text();if(!h.includes(`BUILD='${v}'`)||!idle()||!tab(v))return;location.reload()}catch{}};
+document.addEventListener('visibilitychange',newer);addEventListener('pageshow',e=>{if(e.persisted)newer()});
 Promise.race([Promise.all([document.fonts.load("400 40px 'Bowlby One'"),document.fonts.load('900 40px Rubik')]),new Promise(r=>setTimeout(r,1500))]).then(()=>{requestAnimationFrame(loop);const h=window.claude?.hot;h?.ready?h.ready(boot):boot(h?.data)});
 }
 </script></body></html>
