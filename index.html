@@ -227,7 +227,7 @@ async function scores(v,miss){let b=null;
  if(!API){b={ready:true,pct:[2,5,12,21,25,20,11,4],beat:[0,2,7,19,40,65,85,96][v],sample:1}}
  else if(!s.sent){const last=mem('ghm-last'),y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();b=await tell({type:'finish',score:v,picks:s.picks,off:miss,back:last===yd,first:!last});if(b){s.sent=1;save();mem('ghm-last',s.day)}}
  else try{const r=await fetch(`${API}/board?day=${pad(s.day)}&score=${v}${quiet()?'&test=1':''}`);if(r.ok)b=await r.json()}catch{}
- const el=document.getElementById('board');if(!el||!b)return;
+ const el=document.getElementById('board');if(!el||!b||!BOARD)return;
  if(!b.ready)return;
  const p=x=>x==.5?'<1%':x+'%',big=b.first?'You\u2019re today\u2019s first player!':v==N&&b.pct[N]<=50?(b.pct[N]==.5?'Fewer than 1% got a perfect 7!':`Only ${b.pct[N]}% got a perfect 7!`):v==N&&!b.beat?'A perfect 7!':b.beat?`You beat ${b.beat}% of players!`:'Tomorrow is a new game.',top=Math.max(...b.pct);
  el.innerHTML=`<h3>${big}</h3><p>${b.sample?'Sample numbers for testing. Real players will fill this in.':new Date().getHours()<17?'Live scores. Check back tonight!':'Live scores from today\u2019s players'}</p><ol>${b.pct.map((x,i)=>[x,i]).reverse().map(([x,i])=>`<li${i==v?' class="me"':''}><b>${i}</b><span><i style="width:${Math.max(x?2:0,100*x/top)}%"></i></span><em>${p(x)}${i==v?' <u>You</u>':''}</em></li>`).join('')}</ol>`;el.hidden=false}
@@ -258,6 +258,8 @@ const $=n=>n>0&&n<1?Math.round(n*100)+'\u00a2':'$'+n.toLocaleString('en-US',{min
 const nm=r=>r.n.join(' ').toLowerCase().replace(/(^|\s|-)\w/g,m=>m.toUpperCase()).replace('Mcd','McD').replace(' Of ',' of ').replace(' And ',' and ');
 /* "Want one?" store links on the results screen: OFF (Mel, Dec 30 2026) until we have more players or earn from links. Turn back on: SHOP=true */
 const SHOP=false;
+/* live scoreboard on the results screen: HIDDEN (Mel, Dec 30 2026) until we have several players a day. Games are still counted. Turn back on: BOARD=true */
+const BOARD=false;
 const shop=l=>l[1]=='eBay'?'https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(l[2]):'https://www.amazon.com/s?k='+encodeURIComponent(l[2]);
 /* ---- one play per game, saved on this device only (no login, no server); games older than a week are dropped ---- */
 const KEY='ghm-plays';let plays={};
@@ -368,7 +370,7 @@ function panel(t){const d=document.createElement('div'),framed=self!==top,e=enco
  d.onclick=e=>{if(e.target==d)shut()};document.body.append(d);cl.onclick=shut;cp.focus();fitAll();
  cp.onclick=async()=>{try{await navigator.clipboard.writeText(t);cp.textContent='Copied!'}catch{cp.textContent='Select and copy'}fitAll()}}
 /* live scoreboard: refresh every minute, and whenever the player comes back to the page */
-const fresher=()=>{if(API&&scene=='end'&&K==NOW&&s.sent&&!document.hidden)scores(score(),0)};setInterval(fresher,60000);document.addEventListener('visibilitychange',fresher);
+const fresher=()=>{if(BOARD&&API&&scene=='end'&&K==NOW&&s.sent&&!document.hidden)scores(score(),0)};setInterval(fresher,60000);document.addEventListener('visibilitychange',fresher);
 const boot=d=>{plays={...(d&&d.plays||{}),...read()};use(LINK=='ok'?ASK:NOW);quiet();tell({type:'open'});open_()};
 /* a page left open past midnight picks up the new day once nobody is mid-game */
 const roll=()=>{if((scene=='start'||scene=='end')&&utc(new Date())-utc(T0)>NOW)location.reload()};setInterval(roll,5000);document.addEventListener('visibilitychange',roll);
