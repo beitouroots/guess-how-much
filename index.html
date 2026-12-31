@@ -31,7 +31,10 @@ canvas{display:block;width:calc(100% + 28px);margin:0 -14px;flex:1;min-height:0}
 .opts button,.go{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:20px;height:clamp(58px,9.4svh,78px);font:400 clamp(24px,7.4vw,34px)/1 'Bowlby One',Impact,sans-serif;box-shadow:0 6px 0 #17112e66;transition:transform .08s}
 .opts button{animation:pop .3s backwards cubic-bezier(.2,1.6,.4,1)}.opts :nth-child(2){animation-delay:.08s}.opts :nth-child(3){animation-delay:.16s}.opts :nth-child(4){animation-delay:.24s}@keyframes pop{from{transform:scale(0)}}
 .opts button:active,.go:active{transform:translateY(5px);box-shadow:0 1px 0 #17112e66}
-.opts .right{background:#3ddc84}.opts .wrong{background:#ff5a4a;color:#fff}.opts .dim{opacity:.5}.opts [disabled]{cursor:default}
+.opts button{position:relative}.opts .right{background:#3ddc84}.opts .wrong{background:#e0261b;color:#fff}.opts .dim{opacity:.35}
+/* a miss: name both prices, so it's clear which one you picked (Mel, Dec 31 2026) */
+.lost .right,.lost .wrong{outline:4px solid #fff;outline-offset:0}.lost .wrong{animation:nope .45s .1s both!important}.lost .right,.lost .wrong{padding:0 4px}.lost .right::before,.lost .wrong::before{display:block;font:900 13px/1 Rubik,system-ui,sans-serif;letter-spacing:.03em;margin:0 0 5px;white-space:nowrap}.lost .wrong::before{content:"YOUR GUESS"}.lost .right::before{content:"REAL PRICE"}
+@keyframes nope{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}@media(prefers-reduced-motion:reduce){.lost .wrong{animation:none!important}}.opts [disabled]{cursor:default}
 .go{background:var(--tag);width:100%;height:78px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(22px,6.8vw,30px);white-space:nowrap;flex:none}
 .hero{aspect-ratio:1080/1240;flex:none}.start .hero{flex:1;aspect-ratio:auto;min-height:300px}
 .start{height:100svh;max-height:980px}
@@ -255,14 +258,14 @@ const TAUNT=[
  [['You don\u2019t check prices. Prices check with YOU.','I don\u2019t check prices. Prices check with me.'],['Stores should call YOU for prices.','Stores call ME for prices.'],['You ARE the price tag.','I AM the price tag.'],['Perfect score. Everyone, bow down.','Perfect score. Bow down.'],['You should host a game show.','I should host a game show.']]];
 const taunt=n=>{const k=utc(dateOf(K)),L=TAUNT[n];return L[k%L.length]};
 const BGS=[['#f24a22','#ff6a3d'],['#2746f5','#4a66ff'],['#7b2ff2','#9350ff'],['#12a393','#25bdac'],['#0f8a3c','#1fa84e'],['#d3246c','#e6417f'],['#1593d1','#35ade6']];
-const SHOW=3000,app=document.getElementById('app'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const SHOW=3000,SHOWMISS=3700,app=document.getElementById('app'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const $=n=>n>0&&n<1?Math.round(n*100)+'\u00a2':'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const nm=r=>r.n.join(' ').toLowerCase().replace(/(^|\s|-)\w/g,m=>m.toUpperCase()).replace('Mcd','McD').replace(' Of ',' of ').replace(' And ',' and ');
 /* "Want one?" store links on the results screen: OFF (Mel, Dec 30 2026) until we have more players or earn from links. Turn back on: SHOP=true */
 const SHOP=false;
 /* live scoreboard on the results screen: HIDDEN (Mel, Dec 30 2026) until we have several players a day. Games are still counted. Turn back on: BOARD=true */
 const BOARD=false;
-const BUILD='63a23daad1'; /* release.py stamps this; v.txt on the site holds the newest stamp */
+const BUILD='bcf2b2c80f'; /* release.py stamps this; v.txt on the site holds the newest stamp */
 const shop=l=>l[1]=='eBay'?'https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(l[2]):'https://www.amazon.com/s?k='+encodeURIComponent(l[2]);
 /* ---- one play per game, saved on this device only (no login, no server); games older than a week are dropped ---- */
 const KEY='ghm-plays';let plays={};
@@ -317,7 +320,10 @@ const SC={
  rev(t){const r=R[s.i],off=s.log[s.i],m=off?'miss':'win',q=HH/1300,e=Math.exp(-t*5)*30;
   g.save();g.translate(Math.sin(t*90)*e,Math.cos(t*77)*e);act(r.who,540,455*q,Math.min(1,.98*q),m,t);
   const k=back(cl(t/.22));tag($(r.p),510,HH-(off?455:400)*q-20,($(r.p).length>5?146:176)*Math.min(1.1,q),k,-.05);
-  if(off){const u=back(cl((t-.28)/.25));txt('YOU WERE OFF BY',540,HH-250*q,66*Math.min(1.1,q),{s:u,sw:28,r:-.02});txt($(off),540,HH-112*q,190*Math.min(1.1,q),{s:u,sw:52,c:'#fff',r:-.02})}
+  if(off){const u=back(cl((t-.28)/.25));const z=Math.min(1.1,q),you=$(r.o[s.picked]),a='YOU SAID ',f=64*z;g.font=`400 ${f}px ${B}`;const w=g.measureText(a+you).width+80*z,h=112*z,y=HH-262*q;
+   g.save();g.translate(540,y);g.rotate(.02);g.scale(u,u);draw(rr(-w/2,-h/2,w,h,30),'#e0261b',10);txt(a+you,0,4,f,{sw:0});g.restore();
+   const o='OFF BY '+$(off);txt(o,540,HH-104*q,fit(o,150*z,960),{s:back(cl((t-.45)/.25)),sw:44,c:'#fff',r:-.02});
+   const l=back(cl((t-.12)/.22));g.save();g.translate(330,HH-455*q-20-152*z);g.rotate(-.05);g.scale(l,l);draw(rr(-175*z,-34*z,350*z,68*z,20),'#2fdc6c',9);txt('REAL PRICE',0,3,46*z,{c:INK,sw:0});g.restore()}
   else txt('NAILED IT!',540,HH-150*q,150*Math.min(1.1,q),{s:back(cl((t-.28)/.25)),sw:46,c:YEL,r:-.03});g.restore();if(!off)conf(T-t,90);
   const p=back(cl(t/.3));g.save();g.translate(0,mix(-160,0,p));draw(rr(110,12,860,104,52),'#fff',10);product(r.img,190,64,96,84);const n=r.n.join(' ')+', '+r.y;txt(n,590,68,fit(n,48,680),{c:INK,sw:0});g.restore();
   if(t<.12&&!still){g.fillStyle=`rgba(255,255,255,${.8-t/.15})`;g.fillRect(0,0,W,HH)}},
@@ -353,10 +359,10 @@ function ask(){const r=R[s.i];paint(r.bg);app.className='play';
  cvs=app.querySelector('canvas');opts.onclick=e=>{const b=e.target.closest('button');if(b&&s.picked===null)pick(+b.dataset.k)};
  musicOn=true;snd.pop();const q=s.i,h=hostClip(q);h.then(n=>{if(s.i==q&&s.picked===null&&scene=='ask'){hush();talk=voice(n,.25)}});if(q+1<N)hostClip(q+1);show('ask')}
 function pick(k){const r=R[s.i],gap=x=>Math.round(Math.abs(x-r.p)*100)/100,off=gap(r.o[k]);s.picked=k;s.log.push(off);(s.picks||=[]).push(k);hush();snd[off?'miss':'win']();voice(off?r.miss||r.who+0:r.who+1,.35);show('rev');
- live.textContent=off?`${$(r.p)}. You were off by ${$(off)}.`:`${$(r.p)}. Correct!`;say.textContent=(off?`Too ${r.o[k]>r.p?'high':'low'}! `:'')+r.fact;
- [...opts.children].forEach((b,j)=>{b.disabled=true;b.style.animation='none';const z=gap(r.o[j]);b.className=!z?'right':j==k?'wrong':'dim'});
+ live.textContent=off?`You said ${$(r.o[k])}. The real price is ${$(r.p)}. You were off by ${$(off)}.`:`${$(r.p)}. Correct!`;say.textContent=(off?`Too ${r.o[k]>r.p?'high':'low'}! `:'')+r.fact;
+ opts.classList.toggle('lost',!!off);[...opts.children].forEach((b,j)=>{b.disabled=true;b.style.animation='none';const z=gap(r.o[j]);b.className=!z?'right':j==k?'wrong':'dim'});
  const c=document.querySelector('.score');c.textContent='Score '+score();if(!off)c.classList.add('bump');
- const on=()=>{clearTimeout(wait);app.onclick=null;next()};wait=setTimeout(on,SHOW);setTimeout(()=>{if(s.picked!==null)app.onclick=on},450);save()}
+ const on=()=>{clearTimeout(wait);app.onclick=null;next()};wait=setTimeout(on,off?SHOWMISS:SHOW);setTimeout(()=>{if(s.picked!==null)app.onclick=on},450);save()}
 function end(back){const v=score(),[yours,theirs]=taunt(v),miss=Math.round(s.log.reduce((a,b)=>a+b,0)*100)/100;musicOn=false;const top=v==N;if(top&&!P7[s.w]){s.w=pickP7();save()}if(!back){if(K!=NOW)tell({type:'old'});snd.end();if(top){voice('p_'+P7[s.w][0],P7T);for(const a of[.9,1.7,2.6])setTimeout(()=>{if(scene=='end')snd.pop()},a*1000)}else voice('end',1.5)}paint(1);app.className='end';
  app.innerHTML=`<header class="top"><span></span>${spk()}</header><h2 class="sr">You got ${v} out of ${N}${top?'. '+P7[s.w][1].join(' '):''}</h2><canvas class="hero" aria-hidden="true"></canvas>${miss?`<p class="rule offby">You were off by ${$(miss)}</p>`:''}<p class="rule big">${yours}</p><p class="rule" style="margin-top:0;font-size:16px">Challenge a friend, then post your score in our comments!</p><button class="go" id="sh"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 7.500L12 3l5 4.500M5 12v8h14v-8"/></svg><span id="shl" role="status">Share my score</span></button>${K!=NOW&&!done(mine(NOW))?'<button class="rem now" id="td">Play today\u2019s game</button>':''}<button class="rem" id="rm">⏰ Remind me tomorrow</button>${older().some(k=>k!=K)?'<button class="rem" id="ms">Missed a day?</button>':''}<p class="nextg">Next game in <b id="cd"></b></p><section class="list board" id="board" hidden></section>${START?'':'<button class="again" id="ag">Reset and replay (testing only)</button>'}
  ${SHOP?`<div class="list"><h3>Want one?</h3><p>We don\u2019t earn anything from these links.</p>${R.map(r=>`<a href="${shop(r.link)}" target="_blank" rel="noopener"><img src="${r.img}.webp" alt=""><span>${r.link[0]}<em>${nm(r)}: ${$(r.p)} ${r.y=='TODAY'?'today':'in '+r.y}</em></span><i>${r.link[1]}</i></a>`).join('')}</div>`:''}
