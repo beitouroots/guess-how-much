@@ -270,7 +270,7 @@ const nm=r=>r.n.join(' ').toLowerCase().replace(/(^|\s|-)\w/g,m=>m.toUpperCase()
 const SHOP=false;
 /* live scoreboard on the results screen: HIDDEN (Mel, Dec 30 2026) until we have several players a day. Games are still counted. Turn back on: BOARD=true */
 const BOARD=false;
-const BUILD='ddeee8947a'; /* release.py stamps this; v.txt on the site holds the newest stamp */
+const BUILD='fa0c357beb'; /* release.py stamps this; v.txt on the site holds the newest stamp */
 const shop=l=>l[1]=='eBay'?'https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(l[2]):'https://www.amazon.com/s?k='+encodeURIComponent(l[2]);
 /* ---- one play per game, saved on this device only (no login, no server); games older than a week are dropped ---- */
 const KEY='ghm-plays';let plays={};
@@ -287,7 +287,7 @@ function open_(){if(done(s)){s.i=N;end(1)}else start()}
 /* TEST MODE for Mel (Dec 31 2026): tap the title 4 times on the start or results screen. The code is asked for once per phone, then remembered.
    Only a scrambled copy of the code is here. Test games are never saved or counted, and a phone that knows the code is never counted at all.
    This is a convenience lock, not real security: the numbers themselves sit behind the Google sign-in on the stats page */
-const TM={salt:'094a9ac85836bb88',hash:'f44a9b8f85436ace38b53af1eb39998a87319238c1ad5cd88a4e900cc0be57c1',n:0,t:0};
+const TM={salt:'334a103a3b050521',hash:'af28b40f6208c0856c1bd5b554502a82fe1a5d6acfc73caec1e6cf5e80d04de6',n:0,t:0};
 addEventListener('click',e=>{if(e.target!=cvs||!(scene=='start'||scene=='end')||document.querySelector('.panel'))return;const b=cvs.getBoundingClientRect();if(e.clientY-b.top>b.height*.34)return;const n=Date.now();TM.n=n-TM.t<900?TM.n+1:1;TM.t=n;if(TM.n>=4){TM.n=0;mem('ghm-tester')?testMenu():testCode()}});
 function sheet(label,html){const d=document.createElement('div'),back=document.activeElement,esc=e=>{if(e.key=='Escape')d.shut()};d.className='panel';d.shut=()=>{d.remove();removeEventListener('keydown',esc);back?.focus?.()};addEventListener('keydown',esc);
  d.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${label}">${html}<button class="x" id="cl">Close</button></div>`;d.addEventListener('click',e=>{if(e.target==d)d.shut()});document.body.append(d);d.querySelector('#cl').onclick=d.shut;return d}
