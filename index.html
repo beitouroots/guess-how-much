@@ -228,7 +228,7 @@ let K,G,R,N,TESTING=false;
 /* ---- taunts: [on your own screen, in the message a friend reads]; a new line each day, none repeats until its list is used up ---- */
 /* counting: plain totals only, no names, emails or IDs. If the server is down the game plays on as normal */
 const pad=d=>d.split('-').map((x,i)=>i?x.padStart(2,'0'):x).join('-'),mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}},
- src=(()=>{const q=new URLSearchParams(location.search).get('v');if(q)return q.toLowerCase();const h=document.referrer;return /instagram/.test(h)?'ig':/tiktok/.test(h)?'tt':/youtu/.test(h)?'yt':/facebook/.test(h)?'fb':/threads/.test(h)?'th':h?'other':'direct'})(),
+ src=(()=>{const q=new URLSearchParams(location.search).get('v');if(q)return q.toLowerCase();const h=document.referrer;return /instagram/.test(h)?'ig':/tiktok/.test(h)?'tt':/youtu/.test(h)?'yt':/facebook/.test(h)?'fb':/threads/.test(h)?'th':/reddit/.test(h)?'reddit':h?'other':'direct'})(),
  /* plain counts: no cookies, no names. Visits opened with ?v=mel or ?v=claudetest are never counted, on that device, from then on */
  quiet=()=>{const me=src=='mel'||src=='claudetest';if(me)mem('ghm-quiet','1');return me||TESTING||!!mem('ghm-quiet')},
  tell=async e=>{if(!API)return null;try{const r=await fetch(API+'/event',{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({day:pad(ymd(dateOf(NOW))),test:quiet(),...e})});return r.ok?(r.status==204?{}:await r.json()):null}catch{return null}};
@@ -270,7 +270,7 @@ const nm=r=>r.n.join(' ').toLowerCase().replace(/(^|\s|-)\w/g,m=>m.toUpperCase()
 const SHOP=false;
 /* live scoreboard on the results screen: HIDDEN (Mel, Dec 30 2026) until we have several players a day. Games are still counted. Turn back on: BOARD=true */
 const BOARD=false;
-const BUILD='b86fcc7168'; /* release.py stamps this; v.txt on the site holds the newest stamp */
+const BUILD='c21c40052f'; /* release.py stamps this; v.txt on the site holds the newest stamp */
 const shop=l=>l[1]=='eBay'?'https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(l[2]):'https://www.amazon.com/s?k='+encodeURIComponent(l[2]);
 /* ---- one play per game, saved on this device only (no login, no server); games older than a week are dropped ---- */
 const KEY='ghm-plays';let plays={};
@@ -407,7 +407,7 @@ function panel(t){const d=document.createElement('div'),framed=self!==top,e=enco
  cp.onclick=async()=>{try{await navigator.clipboard.writeText(t);cp.textContent='Copied!'}catch{cp.textContent='Select and copy'}fitAll()}}
 /* live scoreboard: refresh every minute, and whenever the player comes back to the page */
 const fresher=()=>{if(BOARD&&API&&scene=='end'&&K==NOW&&s.sent&&!document.hidden)scores(score(),0)};setInterval(fresher,60000);document.addEventListener('visibilitychange',fresher);
-const boot=d=>{plays={...(d&&d.plays||{}),...read()};use(LINK=='ok'?ASK:NOW);quiet();if(!updated())tell({type:'open'});open_();newer()};
+const boot=d=>{plays={...(d&&d.plays||{}),...read()};use(LINK=='ok'?ASK:NOW);quiet();if(!updated())tell({type:'open',src});open_();newer()};
 /* a page left open past midnight picks up the new day once nobody is mid-game */
 const roll=()=>{if((scene=='start'||scene=='end')&&utc(new Date())-utc(T0)>NOW)location.reload()};setInterval(roll,5000);document.addEventListener('visibilitychange',roll);
 /* newer version on the site? load it, but never during a game or with a panel open. One try per version, and the reload is not counted as another visit */
